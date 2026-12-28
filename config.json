@@ -1,0 +1,87 @@
+{
+  "auto_name": "🚀 Авто выбор | Лучший пинг",
+  "probe": "5m",
+  "names": [
+    "🇪🇺 📶 LTE | Балансер",
+    "🇳🇱 ⭐ Нидерланды - Стабильный",
+    "🇩🇪 ⭐ Германия - Стабильный",
+    "🇬🇧 👑 Великобритания - Быстрый",
+    "🇷🇺 ⭐ Россия - Стабильный",
+    "🇺🇸 👑 США - Быстрый",
+    "🇵🇱 🟢 Польша - Стабильный",
+    "🇫🇮 🟢 Финляндия - Стабильный",
+    "🇰🇵 💎 КНДР - Секретный",
+    "🇪🇺 📶 LTE - Стабильный",
+    "🇪🇺 🔥 LTE - 2 способ",
+    "🇪🇺 👑 LTE - Быстрый",
+    "🇪🇺 🟢 LTE - 3 способ",
+    "🇪🇺 💎 LTE - Резерв"
+  ],
+  "sources": [
+    {
+      "url": "https://zero-sub-vpn-f7zn.vercel.app/api/sub?key=bunker2026",
+      "brand": "zero-sub-vpn-f7zn.vercel.app"
+    },
+    {
+      "url": "https://sub.vlessfo.ru/vlessforu/working_configs.txt",
+      "brand": "sub.vlessfo.ru"
+    },
+    {
+      "url": "https://bit.ly/SubMain",
+      "brand": "bit.ly"
+    },
+    {
+      "url": "https://github.com/theakres/VPN/raw/main/all",
+      "brand": "github.com"
+    },
+    {
+      "url": "https://hub.mos.ru/rkp/sub-roskompozor/raw/main/wl",
+      "brand": "hub.mos.ru"
+    },
+    {
+      "url": "https://bit.ly/SubscribeMirror#PieProject",
+      "brand": "bit.ly-2"
+    },
+    {
+      "url": "https://sub-steklo-pluse.apruxdomain.shop/configs/okeania_auto.txt",
+      "brand": "sub-steklo-pluse.apruxdomain.shop"
+    },
+    {
+      "url": "https://tgmansion.site/sub/4a37e8e90b4f8331/all",
+      "brand": "tgmansion.site"
+    },
+    {
+      "url": "https://tgmansion.site/sub/4a37e8e90b4f8331/wl",
+      "brand": "tgmansion.site-2"
+    },
+    {
+      "url": "https://tgmansion.site/sub/4a37e8e90b4f8331",
+      "brand": "tgmansion.site-3"
+    },
+    {
+      "url": "https://pozor.bond/sub/aeryxvpn",
+      "brand": "pozor.bond"
+    },
+    {
+      "url": "https://notfreesubnewcode.newcodevless.workers.dev/3c0d5cf434d9be6230e74c0ac9c014b0c17c4990b27ef7141b6a290ce0fb7c56",
+      "brand": "notfreesubnewcode.newcodevless.workers.dev"
+    },
+    {
+      "url": "https://gidroksi.fun/free",
+      "brand": "gidroksi.fun"
+    },
+    {
+      "url": "https://sub.safecdn.eu.cc/sub",
+      "brand": "sub.safecdn.eu.cc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/s0ulcoil/HavenVPN/refs/heads/main/Haven",
+      "brand": "raw.githubusercontent.com"
+    },
+    {
+      "url": "https://github.com/Remiuc0ff/vpn-hiddifycode/raw",
+      "brand": "github.com-2"
+    }
+  ],
+  "max_per_entry": 15
+}
