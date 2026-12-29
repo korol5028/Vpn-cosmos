@@ -394,6 +394,9 @@ def strip_insecure(out: dict) -> bool:
     return False
 
 
+names_of = {}
+
+
 def collect(loaded: dict) -> list:
     """Все серверы всех источников в одном списке. Убираются только точные дубликаты."""
     seen, outs = set(), []
@@ -406,6 +409,7 @@ def collect(loaded: dict) -> list:
             if k not in seen:
                 seen.add(k)
                 outs.append(o)
+            names_of[k] = sv.get("name", "")
     return outs
 
 
@@ -424,6 +428,27 @@ def previous_outbounds() -> list:
 def proxies_of(cfg: dict) -> list:
     return [key_of({k: v for k, v in o.items() if k != "tag"})
             for o in cfg["outbounds"] if str(o.get("tag", "")).startswith(TAG)]
+
+
+def verify_groups(result: list, names: list):
+    """Внутри каждой записи серверы одинаковые по определению пула; проверяем структуру и названия."""
+    problems = []
+    got = [c.get("remarks") for c in result]
+    if not got or got[0] != AUTO_NAME:
+        problems.append("первой должна быть запись «Авто выбор»")
+    if any(g not in names for g in got):
+        problems.append("есть запись с неизвестным названием")
+    for c in result:
+        if not proxies_of(c):
+            problems.append(f"«{c.get('remarks')}» без серверов")
+        for field in ("dns", "inbounds", "outbounds", "routing", "observatory"):
+            if field not in c:
+                problems.append(f"«{c.get('remarks')}»: нет поля {field}")
+    if "allowInsecure" in json.dumps(result):
+        problems.append("в файле остался allowInsecure")
+    if problems:
+        sys.exit("[!] Проверка не пройдена, файл не тронут:\n  " + "\n  ".join(problems))
+    json.loads(json.dumps(result, ensure_ascii=False))
 
 
 def verify(result: list, total: int):
@@ -548,6 +573,29 @@ def prune_invalid(outs: list) -> list:
     return outs
 
 
+
+LTE_WORDS = ("lte", "5g", "лте")
+BYPASS_WORDS = ("глушил", "обход", "bypass", "jammer")
+
+
+def is_lte_entry(name: str) -> bool:
+    """Запись LTE: в названии записи есть LTE/5G/ЛТЕ."""
+    n = name.lower()
+    return any(w in n for w in LTE_WORDS)
+
+
+def _srv_name(out: dict) -> str:
+    return names_of.get(key_of(out), "").lower()
+
+
+def pool_for(out_name: str, outs: list) -> list:
+    """Серверы для записи. LTE-записи получают LTE-серверы и серверы обхода глушилок,
+    остальные записи — обычные серверы (без LTE и без обхода)."""
+    if is_lte_entry(out_name):
+        return [o for o in outs if any(w in _srv_name(o) for w in LTE_WORDS + BYPASS_WORDS)]
+    return [o for o in outs if not any(w in _srv_name(o) for w in LTE_WORDS + BYPASS_WORDS)]
+
+
 def main():
     loaded, failed = {}, []
 
@@ -585,23 +633,33 @@ def main():
         sys.exit("Серверов нет, файл не тронут")
     outs = prioritize(outs)
     outs = prune_invalid(outs)
-    # ограничение размера записи: в каждой записи не больше max_per_entry серверов (0 — без лимита)
-    _limit = int(_CFG.get("max_per_entry", 0) or 0)
-    if _limit and len(outs) > _limit:
-        print(f"[i] в записи оставлено {_limit} лучших из {len(outs)} (max_per_entry)")
-        outs = outs[:_limit]
     if not outs:
         sys.exit("После проверки серверов не осталось, файл не тронут")
 
+    # лимиты: обычные записи — max_per_entry, LTE-записи — max_per_lte (0 — без лимита)
+    lim_plain = int(_CFG.get("max_per_entry", 0) or 0)
+    lim_lte = int(_CFG.get("max_per_lte", lim_plain) or 0)
+
+    def take(name: str) -> list:
+        pool = pool_for(name, outs)
+        lim = lim_lte if is_lte_entry(name) else lim_plain
+        return pool[:lim] if lim else pool
+
     names = [AUTO_NAME] + OLD_NAMES
-    # у каждой записи свой экземпляр списка: build_config проставляет теги на месте
-    result = [build_config(n, json.loads(json.dumps(outs)), PROBE) for n in names]
-    verify(result, len(outs))
+    result, sizes = [], {}
+    for n in names:
+        chosen = take(AUTO_NAME if n == AUTO_NAME else n)
+        if not chosen:
+            print(f"[-] «{n}»: серверов под эту запись нет, пропуск")
+            continue
+        sizes[n] = len(chosen)
+        result.append(build_config(n, json.loads(json.dumps(chosen)), PROBE))
+    verify_groups(result, names)
 
     os.makedirs(os.path.dirname(OUT_FILE) or ".", exist_ok=True)
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         f.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
-    print(f"[ok] {OUT_FILE}: записей {len(result)}, в каждой {len(outs)} серверов (одинаковый список)")
+    print(f"[ok] {OUT_FILE}: записей {len(result)}; серверов по записям: {sizes}")
 
 
 if __name__ == "__main__":

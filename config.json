@@ -83,5 +83,6 @@
       "brand": "github.com-2"
     }
   ],
-  "max_per_entry": 15
+  "max_per_entry": 15,
+  "max_per_lte": 30
 }
